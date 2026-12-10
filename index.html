@@ -62,7 +62,7 @@ const myAns=d=>(me()&&me().answers&&me().answers[d])||[];
 const ptsOf=r=>Object.values(r.answers||{}).reduce((s,a)=>s+a.filter(x=>x.ok).length*10,0);
 const ptsDay=(r,d)=>((r.answers||{})[d]||[]).filter(x=>x.ok).length*10;
 
-const API='https://script.google.com/macros/s/AKfycby_TAh2wkcRp5HNZEVxiWnQu2hc330Mj7EMLv1VteMucuVIf9RApA0EUlpVHVu23i0/exec';
+const API='https://script.google.com/macros/s/AKfycbxjW0UHQPERTcSwRaVaTVKZQy-9oZV8OLeiW2AM0iNdQ6xS9NBKEDl_PI4avBPbjA/exec';
 try{uid=localStorage.getItem('dvkt_id')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.id==='lo'){e.preventDefault();uid=null;try{localStorage.removeItem('dvkt_id')}catch(x){}draft={};fb=null;render()}});
 async function api(b){const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()}
@@ -79,7 +79,7 @@ async function load(){
 db=true;load();setInterval(()=>{if(tab!=='play'||!tm)load()},30000);
 function refresh(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&tab==='play')return;render()}
 function render(){
- $('#sub').textContent='Mỗi ngày một bộ câu hỏi mới · 3 nhóm thi đua · '+new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'});
+ $('#sub').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'});
  const tabs=[['play','🎯 Hôm nay'],['board','🏆 Xếp hạng'],['stats','📊 Thống kê']];if(admin)tabs.push(['admin','⚙️ Quản trị']);
  $('#nav').innerHTML=tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draft={};render()});
