@@ -52,7 +52,7 @@ a{color:var(--acd);font-weight:600}
 <p class="sub" id="sub"></p>
 <nav id="nav"></nav>
 <div id="app"><p class="mu">Đang tải…</p></div>
-<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v7 (Bible Quiz, T2-T7)</span></p><div id="adbox"></div>
+<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v8 (1 lần/tuần)</span></p><div id="adbox"></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -77,8 +77,8 @@ const myAns=d=>(me()&&me().answers&&me().answers[d])||[];
 const ptsOf=r=>Object.values(r.answers||{}).reduce((s,a)=>s+a.filter(x=>x.ok).length*10,0);
 const ptsDay=(r,d)=>((r.answers||{})[d]||[]).filter(x=>x.ok).length*10;
 
-let live={},fin={},TX={title:'📖 Bible Quiz',desc:'Câu hỏi mới từ thứ Hai đến thứ Bảy · 3 nhóm thi đua',welcome:'Nhập tên và chọn nhóm của bạn. Mỗi người chỉ được chơi một lần cho mỗi bộ câu hỏi, vui lòng không tải lại trang giữa chừng.'};
-const API='https://script.google.com/macros/s/AKfycbx1qOCLjsaIF4dSvNp7mUBGMBl_-kOwssDBH7WKQPsMntrq2m2wwBpTOo49App75POYxA/exec';
+let live={},fin={},TX={title:'📖 Bible Quiz',desc:'Câu hỏi mới từ thứ Hai đến thứ Bảy · 3 nhóm thi đua',welcome:'Nhập tên và chọn nhóm của bạn. Mỗi người chỉ được chơi một lần mỗi tuần, vui lòng không tải lại trang giữa chừng.'};
+const API='https://script.google.com/macros/s/AKfycbxBmBXzw6uqg9wyJEYavMjRPDZ7oJfCtpsmVSadHUph6KOxlDFHnMusRyxfBLAa62moFQ/exec';
 try{uid=localStorage.getItem('dvkt_id')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.id==='lo'){e.preventDefault();uid=null;try{localStorage.removeItem('dvkt_id')}catch(x){}draft={};fb=null;render()}});
 async function api(b){const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()}
@@ -134,7 +134,9 @@ function renderPlay(){
  if(!its.length){app.innerHTML=hdr+`<div class="card"><p>${loaded?'Chưa có câu hỏi cho hôm nay. Bible Quiz mở từ thứ Hai đến thứ Bảy, hãy quay lại sau nhé! 🌅':'Đang tải câu hỏi…'}</p>${dateSel()}</div>`;bindDate();return}
  if(ans.length<its.length&&!live[date]&&!fb){
   if(me().started&&me().started[date]){finalizeMissed(its);return}
-  app.innerHTML=hdr+`<div class="card"><h3>Sẵn sàng chưa?</h3><p>Ngày ${date} có <b>${its.length}</b> câu, mỗi câu <b>${TIME}</b> giây. Bạn chỉ được chơi <b>một lần</b> và không được tải lại trang giữa chừng.</p><button class="btn pri" id="st">Bắt đầu</button></div>`+dateSel();bindDate();
+  const wk=Object.keys(me().started||{}).filter(d=>d>=weekStart()&&d<=today());
+  if(wk.length){stopTimer();app.innerHTML=hdr+`<div class="card" style="text-align:center"><h3>Bạn đã chơi tuần này rồi ✅</h3><p class="mu">Mỗi người chỉ được chơi 1 lần mỗi tuần. Hẹn gặp lại bạn vào tuần sau!</p></div>`;return}
+  app.innerHTML=hdr+`<div class="card"><h3>Sẵn sàng chưa?</h3><p>Ngày ${date} có <b>${its.length}</b> câu, mỗi câu <b>${TIME}</b> giây. Bạn chỉ được chơi <b>một lần mỗi tuần</b> và không được tải lại trang giữa chừng.</p><button class="btn pri" id="st">Bắt đầu</button></div>`+dateSel();bindDate();
   $('#st').onclick=()=>{live[date]=true;const m=me();(m.started=m.started||{})[date]=true;api({action:'start',id:uid,date}).catch(()=>{});renderPlay()};return}
  const idx=fb?ans.length-1:ans.length;
  if(!fb&&ans.length>=its.length){
