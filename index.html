@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bible Quiz</title>
-<meta name="description" content="Bible Quiz: thi đua 3 nhóm, câu hỏi mới từ thứ Hai đến thứ Bảy.">
+<title>Weekly Bible Quiz - 2T.Youth</title>
+<meta name="description" content="Weekly Bible Quiz - 2T.Youth: thi đua 3 nhóm, câu hỏi mới từ thứ Hai đến thứ Bảy.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Bible Quiz">
+<meta property="og:title" content="Weekly Bible Quiz - 2T.Youth">
 <meta property="og:description" content="Thi đua 3 nhóm, câu hỏi mới từ thứ Hai đến thứ Bảy.">
-<meta property="og:site_name" content="Bible Quiz">
+<meta property="og:site_name" content="Weekly Bible Quiz - 2T.Youth">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Bible Quiz">
+<meta name="twitter:title" content="Weekly Bible Quiz - 2T.Youth">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -55,11 +55,11 @@ a{color:var(--acd);font-weight:600}
 </head>
 <body>
 <div class="wrap">
-<h1 id="ttl">📖 Bible Quiz</h1>
+<h1 id="ttl">📖 Weekly Bible Quiz - 2T.Youth</h1>
 <p class="sub" id="sub"></p>
 <nav id="nav"></nav>
 <div id="app"><p class="mu">Đang tải…</p></div>
-<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v9 (link Bible Quiz)</span></p><div id="adbox"></div>
+<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>Weekly Bible Quiz - 2T.Youth</span></p><div id="adbox"></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -84,10 +84,10 @@ const myAns=d=>(me()&&me().answers&&me().answers[d])||[];
 const ptsOf=r=>Object.values(r.answers||{}).reduce((s,a)=>s+a.filter(x=>x.ok).length*10,0);
 const ptsDay=(r,d)=>((r.answers||{})[d]||[]).filter(x=>x.ok).length*10;
 
-let live={},fin={},TX={title:'📖 Bible Quiz',desc:'Câu hỏi mới từ thứ Hai đến thứ Bảy · 3 nhóm thi đua',welcome:'Nhập tên và chọn nhóm của bạn. Mỗi người chỉ được chơi một lần mỗi tuần, vui lòng không tải lại trang giữa chừng.'};
-const API='https://script.google.com/macros/s/AKfycbxBmBXzw6uqg9wyJEYavMjRPDZ7oJfCtpsmVSadHUph6KOxlDFHnMusRyxfBLAa62moFQ/exec';
-try{uid=localStorage.getItem('dvkt_id')}catch(e){}
-document.addEventListener('click',e=>{if(e.target.id==='lo'){e.preventDefault();uid=null;try{localStorage.removeItem('dvkt_id')}catch(x){}draft={};fb=null;render()}});
+let live={},fin={},TX={title:'📖 Weekly Bible Quiz - 2T.Youth',desc:'Câu hỏi mới từ thứ Hai đến thứ Bảy · 3 nhóm thi đua',welcome:'Nhập tên và chọn nhóm của bạn. Mỗi người chỉ được chơi một lần mỗi tuần, vui lòng không tải lại trang giữa chừng.'};
+const API='https://script.google.com/macros/s/AKfycbyc72r-QTnrc_FwCxbY4KhVcju-fXdy0xpjDXlLmrzd3sft4BPAQwCgSBDcYcSNkXxL_A/exec';
+try{uid=localStorage.getItem('wbq_id')}catch(e){}
+document.addEventListener('click',e=>{if(e.target.id==='lo'){e.preventDefault();uid=null;try{localStorage.removeItem('wbq_id')}catch(x){}draft={};fb=null;render()}});
 async function api(b){const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()}
 async function load(){
  if(API.indexOf('http')!==0){$('#app').innerHTML='<div class="card">Chưa cấu hình: hãy dán link Apps Script vào biến API trong index.html.</div>';return}
@@ -101,10 +101,10 @@ async function load(){
   R=n;loaded=true;refresh();
  }catch(e){if(!loaded)$('#app').innerHTML='<div class="card">Không tải được dữ liệu. Kiểm tra mạng rồi tải lại trang.</div>'}}
 db=true;load();
-try{const c=sessionStorage.getItem('dvkt_ac');if(c)api({action:'admin',code:c}).then(r=>{if(r.ok){admin=true;render()}}).catch(()=>{})}catch(e){}
+try{const c=sessionStorage.getItem('wbq_ac');if(c)api({action:'admin',code:c}).then(r=>{if(r.ok){admin=true;render()}}).catch(()=>{})}catch(e){}
 document.addEventListener('click',e=>{
  if(e.target.id==='adl'){e.preventDefault();$('#adbox').innerHTML='<div class="card"><input type="password" id="adc" placeholder="Mật mã quản trị"><button class="btn pri" id="adg" style="margin-top:6px">Vào</button></div>'}
- if(e.target.id==='adg'){const c=$('#adc').value;api({action:'admin',code:c}).then(r=>{if(r.ok){admin=true;try{sessionStorage.setItem('dvkt_ac',c)}catch(x){}$('#adbox').innerHTML='';render();say('Đã vào chế độ quản trị.')}else say('Sai mật mã.')}).catch(()=>say('Lỗi kết nối.'))}});
+ if(e.target.id==='adg'){const c=$('#adc').value;api({action:'admin',code:c}).then(r=>{if(r.ok){admin=true;try{sessionStorage.setItem('wbq_ac',c)}catch(x){}$('#adbox').innerHTML='';render();say('Đã vào chế độ quản trị.')}else say('Sai mật mã.')}).catch(()=>say('Lỗi kết nối.'))}});
 window.onbeforeunload=e=>{if(Object.keys(live).some(d=>items(d).length>myAns(d).length)){e.preventDefault();e.returnValue=''}};
 setInterval(()=>{if(tab!=='play'||!tm)load()},30000);
 function refresh(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&tab==='play')return;render()}
@@ -131,7 +131,7 @@ function renderPlay(){
    if(!n){say('Hãy nhập tên.');return}
    const id=norm(n).replace(/ /g,'-');if(!id){say('Tên không hợp lệ.');return}
    if(!loaded){say('Đang tải dữ liệu, thử lại sau vài giây.');return}
-   const keep=()=>{uid=id;try{localStorage.setItem('dvkt_id',id)}catch(e){}};
+   const keep=()=>{uid=id;try{localStorage.setItem('wbq_id',id)}catch(e){}};
    if(!g){say('Hãy chọn nhóm của bạn.');return}
    if(R[id]&&R[id].name){if(R[id].group!==+g.value){say('Tên này đã đăng ký ở '+cfg.groups[R[id].group]+'. Hãy chọn đúng nhóm.');return}keep();renderPlay();return}
    keep();R[uid]={name:n,group:+g.value,answers:{}};renderPlay();api({action:'join',id:uid,name:n,group:+g.value}).catch(()=>say('Không lưu được, hãy thử lại.'))};
@@ -219,9 +219,7 @@ function tick(){if(!tm||tab!=='play')return;const b=$('#tbar');if(!b)return;
  const left=Math.max(0,tm.end-Date.now()),n=$('#tnum');if(n)n.textContent=Math.ceil(left/1000);b.style.width=(left/(TIME*10))+'%';
  if(left<=0){const k=tm.key.split('|');submitQ(items(k[0])[+k[1]],+k[1],true)}}
 function dateSel(){return ''}
-function dateSel0(){const ds=Object.keys(Q).filter(d=>d<=today()).sort().reverse();if(ds.length<2)return'';
- return`<div class="card"><label class="mu">Chơi lại các ngày trước</label><select id="ds">${ds.map(d=>`<option ${d===date?'selected':''}>${d}</option>`).join('')}</select></div>`}
-function bindDate(){const rd=$('#redo');if(rd)rd.onclick=async()=>{if(!rd.dataset.sure){rd.dataset.sure=1;rd.textContent='⚠️ Bấm lần nữa để xác nhận xóa';setTimeout(()=>{if(rd.isConnected){delete rd.dataset.sure;rd.textContent='🔄 Làm lại ngày này'}},4000);return}stopT();const m=JSON.parse(JSON.stringify(me()));if(m.answers)delete m.answers[date];fb=null;draft={};R[uid]=m;renderPlay();try{await db.doc('responses/'+uid).set(m)}catch(e){say('Không lưu được: '+(e.message||e))}};const s=$('#ds');if(s)s.onchange=()=>{date=s.value;fb=null;draft={};renderPlay()}}
+function bindDate(){}
 
 /* ---------- BOARD ---------- */
 function groupStats(){return cfg.groups.map((name,g)=>{const ms=Object.values(R).filter(r=>r.name&&r.group===g);
