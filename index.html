@@ -129,7 +129,7 @@ function renderPlay(){
  if(new Date().getDay()===0){stopTimer();app.innerHTML='<div class="card" style="text-align:center"><h3>Chủ nhật nghỉ 🌿</h3><p class="mu">Bible Quiz mở từ thứ Hai đến thứ Bảy. Hẹn gặp lại bạn vào thứ Hai nhé!</p></div>';return}
  date=playDate();
  if(!me()||!me().name){
-  app.innerHTML=`<div class="card"><h3>Chào mừng bạn!</h3><p class="mu">${esc(TX.welcome)}</p>
+  app.innerHTML=`<div class="card"><h3>Welcome !!!</h3><p class="mu">${esc(TX.welcome)}</p>
   <input type="text" id="nm" placeholder="Tên của bạn" maxlength="30">
   ${cfg.groups.map((g,i)=>`<label class="opt"><input type="radio" name="g" value="${i}"> ${GE[i]} ${esc(g)}</label>`).join('')}
   <button class="btn pri" id="go">Bắt đầu</button></div>`;
