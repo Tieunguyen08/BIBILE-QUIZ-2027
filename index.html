@@ -59,7 +59,7 @@ a{color:var(--acd);font-weight:600}
 <p class="sub" id="sub"></p>
 <nav id="nav"></nav>
 <div id="app"><p class="mu">Đang tải…</p></div>
-<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v10 (khóa 1 lần/tuần)</span></p><div id="adbox"></div>
+<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v11 (1 máy 1 người)</span></p><div id="adbox"></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -85,9 +85,11 @@ const ptsOf=r=>Object.values(r.answers||{}).reduce((s,a)=>s+a.filter(x=>x.ok).le
 const ptsDay=(r,d)=>((r.answers||{})[d]||[]).filter(x=>x.ok).length*10;
 
 const DEVICE_LOCK=true;let blk='',live={},fin={},TX={title:'📖 Bible Quiz',desc:'Câu hỏi mới từ thứ Hai đến thứ Bảy · 3 nhóm thi đua',welcome:'Nhập tên và chọn nhóm của bạn. Mỗi người chỉ được chơi một lần mỗi tuần, vui lòng không tải lại trang giữa chừng.'};
-const API='https://script.google.com/macros/s/AKfycbziHVjJI2buRMYOBMB_tiC95oym8qvnK6M8oCc_09nqkit2hz1haBXj-VEqrMABsa1DCQ/exec';
-try{uid=localStorage.getItem('dvkt_id')}catch(e){}
-document.addEventListener('click',e=>{if(e.target.id==='lo'){e.preventDefault();uid=null;try{localStorage.removeItem('dvkt_id')}catch(x){}draft={};fb=null;render()}});
+const API='https://script.google.com/macros/s/AKfycbxRBTH-0AlurAqC3by9CGTcfxc6WFFPc_3GmjS4BgK789U-Swrr_KmtRJrvM5oBx_LCiQ/exec';
+function getv(k){try{const v=localStorage.getItem(k);if(v)return v}catch(e){}const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}
+function setv(k,v){try{localStorage.setItem(k,v)}catch(e){}document.cookie=k+'='+encodeURIComponent(v)+';max-age=63072000;path=/;SameSite=Lax'}
+function devId(){let d=getv('dvkt_dev');if(!d)d=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();setv('dvkt_dev',d);return d}
+uid=getv('dvkt_id');devId();
 async function api(b){const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()}
 async function load(){
  if(API.indexOf('http')!==0){$('#app').innerHTML='<div class="card">Chưa cấu hình: hãy dán link Apps Script vào biến API trong index.html.</div>';return}
@@ -127,17 +129,20 @@ function renderPlay(){
   <input type="text" id="nm" placeholder="Tên của bạn" maxlength="30">
   ${cfg.groups.map((g,i)=>`<label class="opt"><input type="radio" name="g" value="${i}"> ${GE[i]} ${esc(g)}</label>`).join('')}
   <button class="btn pri" id="go">Bắt đầu</button></div>`;
-  $('#go').onclick=()=>{const n=$('#nm').value.trim();const g=document.querySelector('input[name=g]:checked');
+  $('#go').onclick=async()=>{const n=$('#nm').value.trim();const g=document.querySelector('input[name=g]:checked');
    if(!n){say('Hãy nhập tên.');return}
    const id=norm(n).replace(/ /g,'-');if(!id){say('Tên không hợp lệ.');return}
    if(!loaded){say('Đang tải dữ liệu, thử lại sau vài giây.');return}
-   const keep=()=>{uid=id;try{localStorage.setItem('dvkt_id',id)}catch(e){}};
    if(!g){say('Hãy chọn nhóm của bạn.');return}
-   if(R[id]&&R[id].name){if(R[id].group!==+g.value){say('Tên này đã đăng ký ở '+cfg.groups[R[id].group]+'. Hãy chọn đúng nhóm.');return}keep();renderPlay();return}
-   keep();R[uid]={name:n,group:+g.value,answers:{}};renderPlay();api({action:'join',id:uid,name:n,group:+g.value}).catch(()=>say('Không lưu được, hãy thử lại.'))};
+   const ex=R[id]&&R[id].name;
+   if(ex&&R[id].group!==+g.value){say('Tên này đã đăng ký ở '+cfg.groups[R[id].group]+'. Hãy chọn đúng nhóm.');return}
+   try{const r=await api({action:'join',id,name:n,group:+g.value,dev:devId()});
+    if(r&&r.ok===false&&r.reason==='device'){uid=r.id;setv('dvkt_id',uid);R[uid]=R[uid]||{name:r.name,group:+r.group,answers:{}};say('Thiết bị này đã đăng ký với tên "'+r.name+'", không thể đổi người.');renderPlay();load();return}
+   }catch(e){say('Không kết nối được, hãy thử lại.');return}
+   uid=id;setv('dvkt_id',id);if(!ex)R[uid]={name:n,group:+g.value,answers:{}};renderPlay()};
   return}
  const its=items(date),ans=myAns(date),g=me().group;
- const hdr=`<div class="row"><span class="tag" style="border-color:${GC[g]}">${GE[g]} ${esc(cfg.groups[g])}</span><span class="tag">${esc(me().name)}</span><span class="tag">⭐ ${ptsOf(me())} điểm</span><a href="#" id="lo" class="mu">đổi người</a></div>${teamStrip(its,g)}`;
+ const hdr=`<div class="row"><span class="tag" style="border-color:${GC[g]}">${GE[g]} ${esc(cfg.groups[g])}</span><span class="tag">${esc(me().name)}</span><span class="tag">⭐ ${ptsOf(me())} điểm</span></div>${teamStrip(its,g)}`;
  if(!its.length){app.innerHTML=hdr+`<div class="card"><p>${loaded?'Chưa có câu hỏi cho hôm nay. Bible Quiz mở từ thứ Hai đến thứ Bảy, hãy quay lại sau nhé! 🌅':'Đang tải câu hỏi…'}</p>${dateSel()}</div>`;bindDate();return}
  if(ans.length<its.length&&!live[date]&&!fb){
   const lock=m=>{stopTimer();app.innerHTML=hdr+`<div class="card" style="text-align:center"><h3>${m[0]}</h3><p class="mu">${m[1]}</p></div>`};
@@ -145,13 +150,13 @@ function renderPlay(){
   if(me().started&&me().started[date]){finalizeMissed(its);return}
   const wk=Object.keys(me().started||{}).filter(d=>d>=weekStart()&&d<=today());
   if(wk.length){lock(['Bạn đã chơi tuần này rồi ✅','Mỗi người chỉ được chơi 1 lần mỗi tuần. Hẹn gặp lại bạn vào tuần sau!']);return}
-  let dev=null;try{dev=DEVICE_LOCK&&localStorage.getItem('dvkt_wk')}catch(e){}
+  let dev=null;try{dev=DEVICE_LOCK&&getv('dvkt_wk')}catch(e){}
   if(dev===weekStart()){lock(['Thiết bị này đã được dùng để chơi tuần này','Mỗi thiết bị chỉ chơi 1 lần mỗi tuần. Hẹn gặp lại bạn vào tuần sau!']);return}
   app.innerHTML=hdr+`<div class="card"><h3>Sẵn sàng chưa?</h3><p>Ngày ${date} có <b>${its.length}</b> câu, mỗi câu <b>${TIME}</b> giây. Bạn chỉ được chơi <b>một lần mỗi tuần</b> và không được tải lại trang giữa chừng.</p><button class="btn pri" id="st">Bắt đầu</button></div>`+dateSel();bindDate();
   $('#st').onclick=async()=>{const bt=$('#st');bt.disabled=true;bt.textContent='Đang chuẩn bị…';
-   try{const r=await api({action:'start',id:uid,date});
+   try{const r=await api({action:'start',id:uid,date,dev:devId()});
     if(!r.ok){blk=weekStart();say('Bạn đã chơi tuần này rồi.');renderPlay();return}
-    const m=me();(m.started=m.started||{})[date]=true;live[date]=true;try{localStorage.setItem('dvkt_wk',weekStart())}catch(e){}renderPlay();
+    const m=me();(m.started=m.started||{})[date]=true;live[date]=true;setv('dvkt_wk',weekStart());renderPlay();
    }catch(e){bt.disabled=false;bt.textContent='Bắt đầu';say('Không kết nối được, hãy thử lại.')}};return}
  const idx=fb?ans.length-1:ans.length;
  if(!fb&&ans.length>=its.length){
