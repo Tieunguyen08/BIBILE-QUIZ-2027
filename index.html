@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Bible Quiz">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EEF8F8;--card:#FFFFFF;--tx:#0B2A30;--mu:#3D6168;--bd:#CFE6E8;--ac:#85CED1;--ac2:#B5E4E6;--acd:#16707A;--acx:#06343A;--ok:#14876A;--okb:#DDF4EC;--okt:#06402F;--no:#C93752;--nob:#FDE6EA;--not:#6E0F25;--g0:#E8A87C;--g1:#2E8F96;--g2:#8A7CC8;--sh:0 10px 30px rgba(22,112,122,.15);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root{--bg:#081A1D;--card:#10262A;--tx:#F2FBFB;--mu:#B5D6D8;--bd:#24484E;--ac:#85CED1;--ac2:#5FB3B7;--acd:#85CED1;--acx:#06292E;--ok:#4FD1A5;--okb:#103A30;--okt:#D2F7EA;--no:#F28BA0;--nob:#3E1D28;--not:#FFD9E0;--g0:#F0B48A;--g1:#85CED1;--g2:#B3A8E6;--sh:0 10px 30px rgba(0,0,0,.4)}}
@@ -60,7 +60,7 @@ a{color:var(--acd);font-weight:600}
 <p class="sub" id="sub"></p>
 <nav id="nav"></nav>
 <div id="app"><p class="mu">Đang tải…</p></div>
-<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v12</span></p><div id="adbox"></div>
+<p class="mu" style="text-align:center;margin-top:28px"><a href="#" id="adl">Quản trị viên</a> · <span>v13</span></p><div id="adbox"></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -89,24 +89,24 @@ const ptsOf=r=>Object.values(r.answers||{}).reduce((s,a)=>s+a.filter(x=>x.ok).le
 const ptsDay=(r,d)=>((r.answers||{})[d]||[]).filter(x=>x.ok).length*10;
 
 const DEVICE_LOCK=true;let blk='',live={},fin={},TX={title:'📖 Bible Quiz',desc:'Câu hỏi mới từ thứ Hai đến thứ Bảy · 3 nhóm thi đua',welcome:'Nhập tên và chọn nhóm của bạn. Mỗi người chỉ được chơi một lần mỗi tuần, vui lòng không tải lại trang giữa chừng.'};
-const API='https://script.google.com/macros/s/AKfycby5hv9kZ6p6mVi1go0_bbjCl-nywZJpsZuNh8Eja6zJtekYIMmZWLFaBRmN0qtK0vQA1g/exec';
+const API='https://script.google.com/macros/s/AKfycbz9thsUcmFzWeZQYQsbwsmfATbB7r6Gm0dfn3qvGBOtJPNOtYAcLt4TDY0J7UQvmAMwJw/exec';
 function getv(k){try{const v=localStorage.getItem(k);if(v)return v}catch(e){}const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}
 function setv(k,v){try{localStorage.setItem(k,v)}catch(e){}document.cookie=k+'='+encodeURIComponent(v)+';max-age=63072000;path=/;SameSite=Lax'}
 function devId(){let d=getv('dvkt_dev');if(!d)d=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();setv('dvkt_dev',d);return d}
 uid=getv('dvkt_id');devId();
 async function api(b){const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()}
-async function load(){
+async function load(j0){
  if(API.indexOf('http')!==0){$('#app').innerHTML='<div class="card">Chưa cấu hình: hãy dán link Apps Script vào biến API trong index.html.</div>';return}
- try{const j=await (await fetch(API+'?action=data')).json();
+ try{const j=j0||await (await fetch(API+'?action=data')).json();
   Q=j.questions||{};if(j.texts)['title','desc','welcome'].forEach((k,i)=>{if(j.texts[i])TX[k]=String(j.texts[i])});if(j.groups&&j.groups.length===3)cfg={groups:j.groups};
   const n={};(j.players||[]).forEach(p=>n[p.id]={name:p.name,group:+p.group,answers:{}});
   (j.answers||[]).forEach(x=>{const r=n[x.id];if(!r)return;let v=x.v;try{v=JSON.parse(x.v)}catch(e){}
    (r.answers[x.date]=r.answers[x.date]||[])[+x.idx]={ok:x.ok===true||x.ok==='TRUE'||x.ok==='true',v,skip:+x.skip||0,t:x.t===''||x.t==null?undefined:+x.t}});
   (j.starts||[]).forEach(x=>{const r=n[x.id];if(r)(r.started=r.started||{})[x.date]=true});
   if(R[uid]){if(!n[uid])n[uid]=R[uid];else{for(const d in R[uid].answers){const a=R[uid].answers[d],c=n[uid].answers[d]||[];if(a.length>c.length)n[uid].answers[d]=a}n[uid].started=Object.assign({},n[uid].started||{},R[uid].started||{})}}
-  R=n;loaded=true;refresh();
+  R=n;loaded=true;if(!j0){try{localStorage.setItem('dvkt_cache',JSON.stringify(j))}catch(x){}}refresh();
  }catch(e){if(!loaded)$('#app').innerHTML='<div class="card">Không tải được dữ liệu. Kiểm tra mạng rồi tải lại trang.</div>'}}
-db=true;load();
+db=true;try{const c=JSON.parse(localStorage.getItem('dvkt_cache')||'null');if(c)load(c)}catch(e){}load();
 try{const c=sessionStorage.getItem('dvkt_ac');if(c)api({action:'admin',code:c}).then(r=>{if(r.ok){admin=true;render()}}).catch(()=>{})}catch(e){}
 document.addEventListener('click',e=>{
  if(e.target.id==='adl'){e.preventDefault();$('#adbox').innerHTML='<div class="card"><input type="password" id="adc" placeholder="Mật mã quản trị"><button class="btn pri" id="adg" style="margin-top:6px">Vào</button></div>'}
